@@ -19,10 +19,11 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run demo:build
 
   retrieval-eval:
     # LLM-free eval: indexes the fixture corpus with local embeddings and fails
-    # if hybrid retrieval regresses below the floor.
+    # if hybrid retrieval regresses below the floor on the tuning or held-out set.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -38,6 +39,7 @@ jobs:
       - run: npm run eval -- --retrieval-only
         env:
           EVAL_MIN_HYBRID_HIT1: "0.9"
+          EVAL_MIN_HELDOUT_HIT1: "0.85"
       - uses: actions/upload-artifact@v4
         with:
           name: retrieval-eval

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hybrid search demo · AI Research System</title>
+    <meta name="description" content="Compare keyword, vector and hybrid search side by side. Runs in your browser." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="crumb"><a href="https://github.com/eduarduque/ai-research-system">AI Research System</a> by Eduardo Duque</p>
+        <h1>Same question, three ways to search</h1>
+        <p class="lead">
+          Keyword search misses rephrased questions. Vector search confuses similar articles. The app combines both. Pick a question
+          and compare the results. Everything runs in your browser, using the app's own ranking code.
+        </p>
+      </header>
+
+      <section aria-label="Search">
+        <div id="examples" class="examples"></div>
+        <form id="search">
+          <label for="query">Or ask your own question about the <a href="#library">28 articles</a></label>
+          <div class="row">
+            <input id="query" type="text" autocomplete="off" maxlength="300" />
+            <button type="submit" class="primary">Search</button>
+          </div>
+        </form>
+        <p id="status" role="status"></p>
+      </section>
+
+      <section class="columns" aria-label="Results">
+        <article>
+          <h2>Keyword <span id="verdict-keyword" class="verdict"></span></h2>
+          <p class="how">BM25: matches words</p>
+          <ol id="hits-keyword"></ol>
+        </article>
+        <article>
+          <h2>Vector <span id="verdict-vector" class="verdict"></span></h2>
+          <p class="how">MiniLM embeddings: matches meaning</p>
+          <ol id="hits-vector"></ol>
+        </article>
+        <article class="shipped">
+          <h2>Hybrid <span id="verdict-hybrid" class="verdict"></span></h2>
+          <p class="how">Both, fused by rank. This is what the app uses</p>
+          <ol id="hits-hybrid"></ol>
+        </article>
+      </section>
+
+      <section aria-labelledby="score-title">
+        <h2 id="score-title">Score on 52 held-out questions</h2>
+        <p>How often the first result is a correct article. These questions were written after the app's setting was chosen.</p>
+        <dl class="scores">
+          <div><dt>Keyword</dt><dd id="score-keyword"></dd></div>
+          <div><dt>Vector</dt><dd id="score-vector"></dd></div>
+          <div class="shipped"><dt>Hybrid</dt><dd id="score-hybrid"></dd></div>
+        </dl>
+        <label for="weight">Keyword weight in hybrid search: <output id="weight-value" for="weight"></output> (the app uses 0.25)</label>
+        <input id="weight" type="range" min="0" max="2" step="0.05" />
+        <h3>What hybrid still gets wrong at this weight</h3>
+        <ul id="misses" class="misses"></ul>
+        <p class="note">
+          With 52 questions the margins of error overlap, so this shows a direction and not a proven winner.
+          <a href="https://github.com/eduarduque/ai-research-system/blob/master/evals/RESULTS.md">Full results and limitations</a>
+        </p>
+      </section>
+
+      <details id="library">
+        <summary>The 28 articles</summary>
+        <p>All fictional, so a language model can't answer from memory.</p>
+        <ul id="articles"></ul>
+      </details>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

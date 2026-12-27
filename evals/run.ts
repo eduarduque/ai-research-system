@@ -12,6 +12,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import dotenv from "dotenv";
+import { wilsonInterval } from "./stats";
 
 dotenv.config({ path: path.join(process.cwd(), ".env.local"), quiet: true });
 
@@ -39,6 +40,8 @@ const targets: Doc[] = JSON.parse(fs.readFileSync(path.join(__dirname, "dataset/
 const distractors: Doc[] = JSON.parse(fs.readFileSync(path.join(__dirname, "dataset/distractors.json"), "utf8"));
 const corpus = [...targets, ...distractors];
 const questions: Question[] = JSON.parse(fs.readFileSync(path.join(__dirname, "dataset/questions.json"), "utf8"));
+// Written after the fusion weight was fixed and never used to choose it. Report these numbers, not the tuning ones.
+const heldout: Question[] = JSON.parse(fs.readFileSync(path.join(__dirname, "dataset/questions-heldout.json"), "utf8"));
 
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
@@ -84,12 +87,9 @@ async function main() {
   }));
 
   // ── Retrieval: keyword vs vector vs hybrid ──
-  const answerable = questions.filter((q) => q.kind !== "unanswerable");
-  const queryVectors = new Map<string, number[]>();
-  for (const q of answerable) queryVectors.set(q.q, (await embedText(q.q)).vector);
-
   type RetrievalRow = { hit1: number; recall5: number; mrr: number; kind: Question["kind"] };
-  const retrieval: Record<string, { overall: Record<string, number>; byKind: Record<string, Record<string, number>> }> = {};
+  type Summary = { n: number; hit_at_1: number; hit_at_1_ci95: [number, number]; recall_at_5: number; mrr: number };
+  type RetrievalReport = Record<string, { overall: Summary; byKind: Record<string, Summary>; misses: { q: string; expected: string[]; got: string }[] }>;
 
   const { DEFAULT_KEYWORD_WEIGHT } = await import("../src/lib/retrieval");
   const configs = [
@@ -99,60 +99,83 @@ async function main() {
     { name: "hybrid w=0.5", mode: "hybrid" as const, w: 0.5 },
     { name: "hybrid w=0.25", mode: "hybrid" as const, w: 0.25 },
   ];
-  for (const { name, mode, w } of configs) {
-    const results: RetrievalRow[] = answerable.map((q) => {
-      const ranked = rankChunks(q.q, mode === "keyword" ? null : queryVectors.get(q.q)!, candidates, {
-        mode,
-        k: 10,
-        perSource: 2,
-        keywordWeight: w,
-      });
-      const docOrder = [...new Set(ranked.map((r) => idToSource.get(r.source_id)!))];
-      const firstRel = docOrder.findIndex((d) => q.sources.includes(d));
-      const top5 = docOrder.slice(0, 5);
+
+  async function evalRetrieval(label: string, set: Question[]): Promise<RetrievalReport> {
+    const answerable = set.filter((q) => q.kind !== "unanswerable");
+    const queryVectors = new Map<string, number[]>();
+    for (const q of answerable) queryVectors.set(q.q, (await embedText(q.q)).vector);
+
+    const summarize = (rs: RetrievalRow[]): Summary => {
+      const hits = rs.reduce((n, r) => n + r.hit1, 0);
       return {
-        kind: q.kind,
-        hit1: q.sources.includes(docOrder[0]) ? 1 : 0,
-        recall5: q.sources.filter((s) => top5.includes(s)).length / q.sources.length,
-        mrr: firstRel >= 0 ? 1 / (firstRel + 1) : 0,
+        n: rs.length,
+        hit_at_1: mean(rs.map((r) => r.hit1)),
+        hit_at_1_ci95: wilsonInterval(hits, rs.length),
+        recall_at_5: mean(rs.map((r) => r.recall5)),
+        mrr: mean(rs.map((r) => r.mrr)),
       };
-    });
-    const summarize = (rs: RetrievalRow[]) => ({
-      n: rs.length,
-      hit_at_1: mean(rs.map((r) => r.hit1)),
-      recall_at_5: mean(rs.map((r) => r.recall5)),
-      mrr: mean(rs.map((r) => r.mrr)),
-    });
-    retrieval[name] = {
-      overall: summarize(results),
-      byKind: Object.fromEntries(
-        (["lexical", "paraphrase", "identifier", "multi"] as const).map((k) => [k, summarize(results.filter((r) => r.kind === k))])
-      ),
     };
+
+    const out: RetrievalReport = {};
+    for (const { name, mode, w } of configs) {
+      const misses: { q: string; expected: string[]; got: string }[] = [];
+      const results: RetrievalRow[] = answerable.map((q) => {
+        const ranked = rankChunks(q.q, mode === "keyword" ? null : queryVectors.get(q.q)!, candidates, {
+          mode,
+          k: 10,
+          perSource: 2,
+          keywordWeight: w,
+        });
+        const docOrder = [...new Set(ranked.map((r) => idToSource.get(r.source_id)!))];
+        const firstRel = docOrder.findIndex((d) => q.sources.includes(d));
+        const top5 = docOrder.slice(0, 5);
+        const hit1 = q.sources.includes(docOrder[0]) ? 1 : 0;
+        if (!hit1) misses.push({ q: q.q, expected: q.sources, got: docOrder[0] ?? "(nothing)" });
+        return {
+          kind: q.kind,
+          hit1,
+          recall5: q.sources.filter((s) => top5.includes(s)).length / q.sources.length,
+          mrr: firstRel >= 0 ? 1 / (firstRel + 1) : 0,
+        };
+      });
+      out[name] = {
+        overall: summarize(results),
+        byKind: Object.fromEntries(
+          (["lexical", "paraphrase", "identifier", "multi"] as const).map((k) => [k, summarize(results.filter((r) => r.kind === k))])
+        ),
+        misses,
+      };
+    }
+
+    console.log(`${label} (source-level, ${answerable.length} answerable questions)`);
+    console.table(
+      Object.fromEntries(
+        Object.entries(out).map(([m, r]) => [
+          m,
+          {
+            "Hit@1": pct(r.overall.hit_at_1),
+            "95% CI": r.overall.hit_at_1_ci95.map(pct).join(" – "),
+            "Recall@5": pct(r.overall.recall_at_5),
+            MRR: r.overall.mrr.toFixed(3),
+            "Hit@1 lexical": pct(r.byKind.lexical.hit_at_1),
+            "Hit@1 paraphrase": pct(r.byKind.paraphrase.hit_at_1),
+          },
+        ])
+      )
+    );
+    return out;
   }
 
-  console.log("Retrieval (source-level, %d answerable questions)", answerable.length);
-  console.table(
-    Object.fromEntries(
-      Object.entries(retrieval).map(([m, r]) => [
-        m,
-        {
-          "Hit@1": pct(r.overall.hit_at_1),
-          "Recall@5": pct(r.overall.recall_at_5),
-          MRR: r.overall.mrr.toFixed(3),
-          "Hit@1 paraphrase": pct(r.byKind.paraphrase.hit_at_1),
-          "Hit@1 identifier": pct(r.byKind.identifier.hit_at_1),
-        },
-      ])
-    )
-  );
+  const retrieval = await evalRetrieval("Tuning set, used to pick the fusion weight", questions);
+  const retrievalHeldout = await evalRetrieval("Held-out set, never used for tuning", heldout);
 
   const report: Record<string, unknown> = {
     generated_at: new Date().toISOString(),
-    corpus: { docs: corpus.length, target_docs: targets.length, distractors: distractors.length, chunks: rows.length, questions: questions.length },
+    corpus: { docs: corpus.length, target_docs: targets.length, distractors: distractors.length, chunks: rows.length, questions: questions.length, heldout_questions: heldout.length },
     embedding_model: model,
     default_keyword_weight: DEFAULT_KEYWORD_WEIGHT,
     retrieval,
+    retrieval_heldout: retrievalHeldout,
   };
 
   const ai = getAIClient();
@@ -266,12 +289,18 @@ async function main() {
   resetDb();
   fs.rmSync(tmp, { recursive: true, force: true });
 
-  // CI gate: fail if hybrid retrieval regresses below a floor.
-  const floor = Number(process.env.EVAL_MIN_HYBRID_HIT1 ?? 0);
-  const shipped = retrieval[`hybrid w=${DEFAULT_KEYWORD_WEIGHT === 1 ? "1.0" : DEFAULT_KEYWORD_WEIGHT}`] ?? retrieval["hybrid w=0.5"];
-  if (shipped.overall.hit_at_1 < floor) {
-    console.error(`Hybrid Hit@1 ${pct(shipped.overall.hit_at_1)} is below the floor ${pct(floor)}`);
-    process.exit(1);
+  // CI gate: fail if the shipped configuration regresses below a floor on either set.
+  const shippedName = `hybrid w=${DEFAULT_KEYWORD_WEIGHT === 1 ? "1.0" : DEFAULT_KEYWORD_WEIGHT}`;
+  const gates: [string, RetrievalReport, number][] = [
+    ["tuning", retrieval, Number(process.env.EVAL_MIN_HYBRID_HIT1 ?? 0)],
+    ["held-out", retrievalHeldout, Number(process.env.EVAL_MIN_HELDOUT_HIT1 ?? 0)],
+  ];
+  for (const [label, set, floor] of gates) {
+    const hit1 = (set[shippedName] ?? set["hybrid w=0.5"]).overall.hit_at_1;
+    if (hit1 < floor) {
+      console.error(`Hybrid Hit@1 on the ${label} set is ${pct(hit1)}, below the floor ${pct(floor)}`);
+      process.exitCode = 1;
+    }
   }
 }
 

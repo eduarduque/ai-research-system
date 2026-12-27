@@ -47,7 +47,7 @@ flowchart LR
 
 - **BM25** (k1 = 1.2, b = 0.75) over title + chunk text, with a small stopword list and a tokenizer that keeps tokens like `gpt-4o` and `u.s`.
 - **Cosine similarity** against the query vector. Only vectors produced by the active embedding model are compared; switching providers triggers a background re-index instead of silently comparing incompatible spaces.
-- **Weighted reciprocal rank fusion**: `score = Σ wᵢ / (60 + rankᵢ)`. The two retrievers' scores live on unrelated scales, so ranks are fused rather than scores. BM25 is weighted 0.25 relative to vectors — see [`evals/RESULTS.md`](../evals/RESULTS.md) for the sweep that chose it.
+- **Weighted reciprocal rank fusion**: `score = Σ wᵢ / (60 + rankᵢ)`. The two retrievers' scores live on unrelated scales, so ranks are fused rather than scores. BM25 is weighted 0.25 relative to vectors — see [`evals/RESULTS.md`](../evals/RESULTS.md) for the sweep that chose it and the held-out check.
 - **Diversity cap**: at most 2 chunks per source in the first pass; leftover slots are back-filled so a single relevant source still yields full context.
 - **Graceful degradation**: no embedding provider, or the query embedding call fails → BM25 only. The response reports which mode ran.
 
