@@ -5,6 +5,8 @@
 
 A self-hosted research assistant: save articles and RSS items, get **grounded AI briefs**, ask **questions answered only from what you have saved — with every claim linked to the passage it came from** — and explore how topics connect across sources.
 
+**Try the search demo:** `npm install && npm run demo:build && npx serve demo/dist` compares keyword, vector and hybrid search side by side in your browser. No API key needed.
+
 Runs entirely free: Groq's free tier for the LLM, and a local embedding model for semantic search (no API key). Also works with OpenAI or fully offline with Ollama.
 
 <p align="center">
@@ -18,11 +20,12 @@ Runs entirely free: Groq's free tier for the LLM, and a local embedding model fo
 
 ## Results
 
-Measured by the [eval harness](evals/RESULTS.md) on a fictional 28-article corpus with near-duplicate distractors, so the model can't answer from memory (38 questions, Groq `gpt-oss-20b`, local MiniLM embeddings):
+Measured by the [eval harness](evals/RESULTS.md) on a fictional 28-article corpus with near-duplicate distractors, so the model can't answer from memory. Retrieval is scored on 52 held-out questions that were never used for tuning; answers use a separate set of 38 (Groq `gpt-oss-20b`, local MiniLM embeddings):
 
 | | |
 |---|---|
-| Retrieval Hit@1: BM25 → equal-weight hybrid → **tuned hybrid** | 91.4% → 94.3% → **100%** (in-sample sweep; see caveats) |
+| Right article ranked first, **held-out questions** | **92.3%** hybrid (95% CI 82–97%), 88.5% BM25, 86.5% vector |
+| Right article in the top 5, held-out questions | **100%** hybrid, 96.2% BM25, 100% vector |
 | Answers that cite a retrieved passage | **100%** |
 | Citations pointing at a correct source | **95.7%** |
 | Expected fact present in answer | **98.6%** |
@@ -30,11 +33,13 @@ Measured by the [eval harness](evals/RESULTS.md) on a fictional 28-article corpu
 | Briefs passing schema validation | 75% → **100%** after eval-driven fixes |
 | Numbers in briefs that appear in the source | **99%** |
 
+The same setup scores 100% on the 35 questions used to tune it, which is why the held-out number is the one to trust. The differences between retrievers are within the margin of error at this size.
+
 The [write-up](evals/RESULTS.md) separates real system fixes from fixes to the scorer, and lists the limitations.
 
 ## What's interesting here
 
-- **Hybrid retrieval, measured.** Articles are split into overlapping, sentence-aligned chunks. Queries run BM25 *and* vector search, fused with weighted reciprocal rank fusion. The fusion weight was picked from a sweep in the eval harness, not guessed.
+- **Hybrid retrieval, measured.** Articles are split into overlapping, sentence-aligned chunks. Queries run BM25 *and* vector search, fused with weighted reciprocal rank fusion. The fusion weight came from a sweep in the eval harness and was then checked on questions it had never seen.
 - **Citations you can trust.** Model output is repaired before it reaches the user: citation numbers that don't match a retrieved passage are removed, and "Sources Used" is rebuilt from what was actually retrieved. Early testing caught the model inventing sources and reusing Wikipedia's `[18]` footnote markers as citations, so both are now handled.
 - **Grounded briefs.** A two-step prompt (extract names/numbers verbatim → analyze using only those), Zod validation of the JSON, and entity filtering against the source text. When no model is reachable, the fallback is *extractive* and labelled — never placeholder text masquerading as analysis.
 - **Eval harness.** A fictional corpus (so the model can't answer from memory) with near-duplicate distractors, scored for retrieval quality, answer fact recall, citation precision, refusal on unanswerable questions, and brief grounding. CI runs the LLM-free part on every push and fails on regressions.
@@ -144,9 +149,10 @@ A project-scoped `.mcp.json` is included, so opening this folder in Claude Code 
 ## Development
 
 ```bash
-npm test                          # 83 unit + integration tests (in-memory SQLite, no network)
+npm test                          # 90 unit + integration tests (in-memory SQLite, no network)
 npm run lint && npm run typecheck
 npm run eval -- --retrieval-only  # retrieval benchmark, no LLM needed
+npm run demo:build                # static search demo → demo/dist
 npm run eval                      # + answers and briefs with your configured LLM
 ```
 

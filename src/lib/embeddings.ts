@@ -90,18 +90,8 @@ export async function embedText(text: string): Promise<{ vector: number[]; model
   return { vector: vectors[0], model };
 }
 
-export function cosineSimilarity(a: ArrayLike<number>, b: ArrayLike<number>): number {
-  // Vectors from different models can have different dimensions — never compare them.
-  if (a.length !== b.length || a.length === 0) return 0;
-  let dot = 0, normA = 0, normB = 0;
-  for (let i = 0; i < a.length; i++) {
-    dot += a[i] * b[i];
-    normA += a[i] * a[i];
-    normB += b[i] * b[i];
-  }
-  if (normA === 0 || normB === 0) return 0;
-  return dot / (Math.sqrt(normA) * Math.sqrt(normB));
-}
+// Lives in its own dependency-free module so the browser demo can bundle it.
+export { cosineSimilarity } from "./similarity";
 
 /** Vectors are stored as raw float32 BLOBs: ~4x smaller than JSON and no parse cost. */
 export function vectorToBlob(v: number[]): Buffer {

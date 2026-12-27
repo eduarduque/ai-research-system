@@ -1,4 +1,4 @@
-import { cosineSimilarity } from "./embeddings";
+import { cosineSimilarity } from "./similarity";
 
 export type RetrievalMode = "hybrid" | "vector" | "keyword";
 

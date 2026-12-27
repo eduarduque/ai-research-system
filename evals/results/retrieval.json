@@ -1,11 +1,12 @@
 {
-  "generated_at": "2026-11-10T01:15:31.985Z",
+  "generated_at": "2026-12-27T22:46:44.292Z",
   "corpus": {
     "docs": 28,
     "target_docs": 12,
     "distractors": 16,
     "chunks": 34,
-    "questions": 38
+    "questions": 38,
+    "heldout_questions": 52
   },
   "embedding_model": "local:Xenova/all-MiniLM-L6-v2",
   "default_keyword_weight": 0.25,
@@ -14,6 +15,10 @@
       "overall": {
         "n": 35,
         "hit_at_1": 0.9142857142857143,
+        "hit_at_1_ci95": [
+          0.7762040092883747,
+          0.970418168994703
+        ],
         "recall_at_5": 0.9428571428571428,
         "mrr": 0.939047619047619
       },
@@ -21,33 +26,76 @@
         "lexical": {
           "n": 12,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.7574992425007574,
+            1
+          ],
           "recall_at_5": 1,
           "mrr": 1
         },
         "paraphrase": {
           "n": 18,
           "hit_at_1": 0.8333333333333334,
+          "hit_at_1_ci95": [
+            0.6077750036164076,
+            0.9416352959953425
+          ],
           "recall_at_5": 0.9444444444444444,
           "mrr": 0.8814814814814815
         },
         "identifier": {
           "n": 3,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.43849391955098227,
+            1
+          ],
           "recall_at_5": 1,
           "mrr": 1
         },
         "multi": {
           "n": 2,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.34237195288961925,
+            1
+          ],
           "recall_at_5": 0.5,
           "mrr": 1
         }
-      }
+      },
+      "misses": [
+        {
+          "q": "Which affordable battery chemistry avoids dependence on scarce lithium?",
+          "expected": [
+            "volta-cells"
+          ],
+          "got": "d-solid-state"
+        },
+        {
+          "q": "Which startup computes neural network math using light?",
+          "expected": [
+            "chip-photonic"
+          ],
+          "got": "d-photonic-europe"
+        },
+        {
+          "q": "How much does it cost a retailer per month to rent a robot arm?",
+          "expected": [
+            "robotics-warehouse"
+          ],
+          "got": "d-agent-observability"
+        }
+      ]
     },
     "vector": {
       "overall": {
         "n": 35,
         "hit_at_1": 1,
+        "hit_at_1_ci95": [
+          0.9010957324106112,
+          1
+        ],
         "recall_at_5": 1,
         "mrr": 1
       },
@@ -55,33 +103,54 @@
         "lexical": {
           "n": 12,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.7574992425007574,
+            1
+          ],
           "recall_at_5": 1,
           "mrr": 1
         },
         "paraphrase": {
           "n": 18,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.8241154494176252,
+            1
+          ],
           "recall_at_5": 1,
           "mrr": 1
         },
         "identifier": {
           "n": 3,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.43849391955098227,
+            1
+          ],
           "recall_at_5": 1,
           "mrr": 1
         },
         "multi": {
           "n": 2,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.34237195288961925,
+            1
+          ],
           "recall_at_5": 1,
           "mrr": 1
         }
-      }
+      },
+      "misses": []
     },
     "hybrid w=1.0": {
       "overall": {
         "n": 35,
         "hit_at_1": 0.9428571428571428,
+        "hit_at_1_ci95": [
+          0.8139261926062996,
+          0.984187170385956
+        ],
         "recall_at_5": 0.9857142857142858,
         "mrr": 0.9714285714285714
       },
@@ -89,33 +158,69 @@
         "lexical": {
           "n": 12,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.7574992425007574,
+            1
+          ],
           "recall_at_5": 1,
           "mrr": 1
         },
         "paraphrase": {
           "n": 18,
           "hit_at_1": 0.8888888888888888,
+          "hit_at_1_ci95": [
+            0.6719975513339578,
+            0.9689811315464172
+          ],
           "recall_at_5": 1,
           "mrr": 0.9444444444444444
         },
         "identifier": {
           "n": 3,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.43849391955098227,
+            1
+          ],
           "recall_at_5": 1,
           "mrr": 1
         },
         "multi": {
           "n": 2,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.34237195288961925,
+            1
+          ],
           "recall_at_5": 0.75,
           "mrr": 1
         }
-      }
+      },
+      "misses": [
+        {
+          "q": "Which affordable battery chemistry avoids dependence on scarce lithium?",
+          "expected": [
+            "volta-cells"
+          ],
+          "got": "d-solid-state"
+        },
+        {
+          "q": "Which startup computes neural network math using light?",
+          "expected": [
+            "chip-photonic"
+          ],
+          "got": "d-photonic-europe"
+        }
+      ]
     },
     "hybrid w=0.5": {
       "overall": {
         "n": 35,
         "hit_at_1": 0.9714285714285714,
+        "hit_at_1_ci95": [
+          0.8546659090672868,
+          0.9949386386341466
+        ],
         "recall_at_5": 0.9857142857142858,
         "mrr": 0.9857142857142858
       },
@@ -123,33 +228,62 @@
         "lexical": {
           "n": 12,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.7574992425007574,
+            1
+          ],
           "recall_at_5": 1,
           "mrr": 1
         },
         "paraphrase": {
           "n": 18,
           "hit_at_1": 0.9444444444444444,
+          "hit_at_1_ci95": [
+            0.7424220019799247,
+            0.9901250641690756
+          ],
           "recall_at_5": 1,
           "mrr": 0.9722222222222222
         },
         "identifier": {
           "n": 3,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.43849391955098227,
+            1
+          ],
           "recall_at_5": 1,
           "mrr": 1
         },
         "multi": {
           "n": 2,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.34237195288961925,
+            1
+          ],
           "recall_at_5": 0.75,
           "mrr": 1
         }
-      }
+      },
+      "misses": [
+        {
+          "q": "Which startup computes neural network math using light?",
+          "expected": [
+            "chip-photonic"
+          ],
+          "got": "d-photonic-europe"
+        }
+      ]
     },
     "hybrid w=0.25": {
       "overall": {
         "n": 35,
         "hit_at_1": 1,
+        "hit_at_1_ci95": [
+          0.9010957324106112,
+          1
+        ],
         "recall_at_5": 0.9857142857142858,
         "mrr": 1
       },
@@ -157,28 +291,510 @@
         "lexical": {
           "n": 12,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.7574992425007574,
+            1
+          ],
           "recall_at_5": 1,
           "mrr": 1
         },
         "paraphrase": {
           "n": 18,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.8241154494176252,
+            1
+          ],
           "recall_at_5": 1,
           "mrr": 1
         },
         "identifier": {
           "n": 3,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.43849391955098227,
+            1
+          ],
           "recall_at_5": 1,
           "mrr": 1
         },
         "multi": {
           "n": 2,
           "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.34237195288961925,
+            1
+          ],
           "recall_at_5": 0.75,
           "mrr": 1
         }
-      }
+      },
+      "misses": []
+    }
+  },
+  "retrieval_heldout": {
+    "keyword (BM25)": {
+      "overall": {
+        "n": 52,
+        "hit_at_1": 0.8846153846153846,
+        "hit_at_1_ci95": [
+          0.7702808110893793,
+          0.9460310424391727
+        ],
+        "recall_at_5": 0.9615384615384616,
+        "mrr": 0.9115384615384615
+      },
+      "byKind": {
+        "lexical": {
+          "n": 21,
+          "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.8453561767357979,
+            0.9999999999999999
+          ],
+          "recall_at_5": 1,
+          "mrr": 1
+        },
+        "paraphrase": {
+          "n": 23,
+          "hit_at_1": 0.782608695652174,
+          "hit_at_1_ci95": [
+            0.5809611981726508,
+            0.9033616439828094
+          ],
+          "recall_at_5": 0.9130434782608695,
+          "mrr": 0.8217391304347825
+        },
+        "identifier": {
+          "n": 4,
+          "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.5100999795960008,
+            1
+          ],
+          "recall_at_5": 1,
+          "mrr": 1
+        },
+        "multi": {
+          "n": 4,
+          "hit_at_1": 0.75,
+          "hit_at_1_ci95": [
+            0.3006360524426366,
+            0.9544139373553637
+          ],
+          "recall_at_5": 1,
+          "mrr": 0.875
+        }
+      },
+      "misses": [
+        {
+          "q": "Which next-generation battery won't reach the market until the end of the decade?",
+          "expected": [
+            "d-solid-state"
+          ],
+          "got": "d-grid-california"
+        },
+        {
+          "q": "What European law makes shredding old batteries profitable?",
+          "expected": [
+            "d-recycling-europe"
+          ],
+          "got": "lithium-recycling"
+        },
+        {
+          "q": "Why is clean electricity being thrown away on the West Coast?",
+          "expected": [
+            "d-grid-california"
+          ],
+          "got": "data-centers-water"
+        },
+        {
+          "q": "Did two-legged machines work out on the vehicle assembly line?",
+          "expected": [
+            "d-robotics-humanoid"
+          ],
+          "got": "d-solid-state"
+        },
+        {
+          "q": "Where can server farms avoid disclosing how much water they consume?",
+          "expected": [
+            "d-water-texas"
+          ],
+          "got": "data-centers-water"
+        },
+        {
+          "q": "Which startups use light in AI hardware?",
+          "expected": [
+            "chip-photonic",
+            "d-photonic-europe"
+          ],
+          "got": "d-pricing-cloud"
+        }
+      ]
+    },
+    "vector": {
+      "overall": {
+        "n": 52,
+        "hit_at_1": 0.8653846153846154,
+        "hit_at_1_ci95": [
+          0.7472642307950509,
+          0.9332320300570737
+        ],
+        "recall_at_5": 1,
+        "mrr": 0.9294871794871795
+      },
+      "byKind": {
+        "lexical": {
+          "n": 21,
+          "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.8453561767357979,
+            0.9999999999999999
+          ],
+          "recall_at_5": 1,
+          "mrr": 1
+        },
+        "paraphrase": {
+          "n": 23,
+          "hit_at_1": 0.7391304347826086,
+          "hit_at_1_ci95": [
+            0.5352960945624944,
+            0.8745155411075104
+          ],
+          "recall_at_5": 1,
+          "mrr": 0.8623188405797101
+        },
+        "identifier": {
+          "n": 4,
+          "hit_at_1": 0.75,
+          "hit_at_1_ci95": [
+            0.3006360524426366,
+            0.9544139373553637
+          ],
+          "recall_at_5": 1,
+          "mrr": 0.875
+        },
+        "multi": {
+          "n": 4,
+          "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.5100999795960008,
+            1
+          ],
+          "recall_at_5": 1,
+          "mrr": 1
+        }
+      },
+      "misses": [
+        {
+          "q": "Which recycling method loses the lithium?",
+          "expected": [
+            "d-recycling-smelter"
+          ],
+          "got": "d-recycling-europe"
+        },
+        {
+          "q": "Which AI processor keeps model weights on the chip instead of in external memory?",
+          "expected": [
+            "d-gpu-startup"
+          ],
+          "got": "open-weights"
+        },
+        {
+          "q": "Which company bills for each job its software finishes and not by the seat?",
+          "expected": [
+            "d-agent-startup"
+          ],
+          "got": "d-pricing-cloud"
+        },
+        {
+          "q": "What perk do startups get for signing a long hosting deal?",
+          "expected": [
+            "d-pricing-cloud"
+          ],
+          "got": "d-agent-startup"
+        },
+        {
+          "q": "Did two-legged machines work out on the vehicle assembly line?",
+          "expected": [
+            "d-robotics-humanoid"
+          ],
+          "got": "robotics-warehouse"
+        },
+        {
+          "q": "Where can server farms avoid disclosing how much water they consume?",
+          "expected": [
+            "d-water-texas"
+          ],
+          "got": "data-centers-water"
+        },
+        {
+          "q": "LFP 410 Wh/kg ceramic separator",
+          "expected": [
+            "d-solid-state"
+          ],
+          "got": "d-recycling-europe"
+        }
+      ]
+    },
+    "hybrid w=1.0": {
+      "overall": {
+        "n": 52,
+        "hit_at_1": 0.9230769230769231,
+        "hit_at_1_ci95": [
+          0.8182618931787533,
+          0.9696811457026542
+        ],
+        "recall_at_5": 1,
+        "mrr": 0.9567307692307693
+      },
+      "byKind": {
+        "lexical": {
+          "n": 21,
+          "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.8453561767357979,
+            0.9999999999999999
+          ],
+          "recall_at_5": 1,
+          "mrr": 1
+        },
+        "paraphrase": {
+          "n": 23,
+          "hit_at_1": 0.8260869565217391,
+          "hit_at_1_ci95": [
+            0.6286194521470433,
+            0.9302145964938723
+          ],
+          "recall_at_5": 1,
+          "mrr": 0.9021739130434783
+        },
+        "identifier": {
+          "n": 4,
+          "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.5100999795960008,
+            1
+          ],
+          "recall_at_5": 1,
+          "mrr": 1
+        },
+        "multi": {
+          "n": 4,
+          "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.5100999795960008,
+            1
+          ],
+          "recall_at_5": 1,
+          "mrr": 1
+        }
+      },
+      "misses": [
+        {
+          "q": "What European law makes shredding old batteries profitable?",
+          "expected": [
+            "d-recycling-europe"
+          ],
+          "got": "lithium-recycling"
+        },
+        {
+          "q": "Why is clean electricity being thrown away on the West Coast?",
+          "expected": [
+            "d-grid-california"
+          ],
+          "got": "data-centers-water"
+        },
+        {
+          "q": "Did two-legged machines work out on the vehicle assembly line?",
+          "expected": [
+            "d-robotics-humanoid"
+          ],
+          "got": "lithium-recycling"
+        },
+        {
+          "q": "Where can server farms avoid disclosing how much water they consume?",
+          "expected": [
+            "d-water-texas"
+          ],
+          "got": "data-centers-water"
+        }
+      ]
+    },
+    "hybrid w=0.5": {
+      "overall": {
+        "n": 52,
+        "hit_at_1": 0.9038461538461539,
+        "hit_at_1_ci95": [
+          0.79390118138839,
+          0.9582262648165898
+        ],
+        "recall_at_5": 1,
+        "mrr": 0.9487179487179487
+      },
+      "byKind": {
+        "lexical": {
+          "n": 21,
+          "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.8453561767357979,
+            0.9999999999999999
+          ],
+          "recall_at_5": 1,
+          "mrr": 1
+        },
+        "paraphrase": {
+          "n": 23,
+          "hit_at_1": 0.782608695652174,
+          "hit_at_1_ci95": [
+            0.5809611981726508,
+            0.9033616439828094
+          ],
+          "recall_at_5": 1,
+          "mrr": 0.8840579710144929
+        },
+        "identifier": {
+          "n": 4,
+          "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.5100999795960008,
+            1
+          ],
+          "recall_at_5": 1,
+          "mrr": 1
+        },
+        "multi": {
+          "n": 4,
+          "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.5100999795960008,
+            1
+          ],
+          "recall_at_5": 1,
+          "mrr": 1
+        }
+      },
+      "misses": [
+        {
+          "q": "What European law makes shredding old batteries profitable?",
+          "expected": [
+            "d-recycling-europe"
+          ],
+          "got": "lithium-recycling"
+        },
+        {
+          "q": "Which AI processor keeps model weights on the chip instead of in external memory?",
+          "expected": [
+            "d-gpu-startup"
+          ],
+          "got": "open-weights"
+        },
+        {
+          "q": "Why is clean electricity being thrown away on the West Coast?",
+          "expected": [
+            "d-grid-california"
+          ],
+          "got": "data-centers-water"
+        },
+        {
+          "q": "Did two-legged machines work out on the vehicle assembly line?",
+          "expected": [
+            "d-robotics-humanoid"
+          ],
+          "got": "lithium-recycling"
+        },
+        {
+          "q": "Where can server farms avoid disclosing how much water they consume?",
+          "expected": [
+            "d-water-texas"
+          ],
+          "got": "data-centers-water"
+        }
+      ]
+    },
+    "hybrid w=0.25": {
+      "overall": {
+        "n": 52,
+        "hit_at_1": 0.9230769230769231,
+        "hit_at_1_ci95": [
+          0.8182618931787533,
+          0.9696811457026542
+        ],
+        "recall_at_5": 1,
+        "mrr": 0.9583333333333333
+      },
+      "byKind": {
+        "lexical": {
+          "n": 21,
+          "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.8453561767357979,
+            0.9999999999999999
+          ],
+          "recall_at_5": 1,
+          "mrr": 1
+        },
+        "paraphrase": {
+          "n": 23,
+          "hit_at_1": 0.8260869565217391,
+          "hit_at_1_ci95": [
+            0.6286194521470433,
+            0.9302145964938723
+          ],
+          "recall_at_5": 1,
+          "mrr": 0.9057971014492755
+        },
+        "identifier": {
+          "n": 4,
+          "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.5100999795960008,
+            1
+          ],
+          "recall_at_5": 1,
+          "mrr": 1
+        },
+        "multi": {
+          "n": 4,
+          "hit_at_1": 1,
+          "hit_at_1_ci95": [
+            0.5100999795960008,
+            1
+          ],
+          "recall_at_5": 1,
+          "mrr": 1
+        }
+      },
+      "misses": [
+        {
+          "q": "Which AI processor keeps model weights on the chip instead of in external memory?",
+          "expected": [
+            "d-gpu-startup"
+          ],
+          "got": "open-weights"
+        },
+        {
+          "q": "Why is clean electricity being thrown away on the West Coast?",
+          "expected": [
+            "d-grid-california"
+          ],
+          "got": "data-centers-water"
+        },
+        {
+          "q": "Did two-legged machines work out on the vehicle assembly line?",
+          "expected": [
+            "d-robotics-humanoid"
+          ],
+          "got": "lithium-recycling"
+        },
+        {
+          "q": "Where can server farms avoid disclosing how much water they consume?",
+          "expected": [
+            "d-water-texas"
+          ],
+          "got": "data-centers-water"
+        }
+      ]
     }
   }
 }

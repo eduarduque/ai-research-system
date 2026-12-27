@@ -48,3 +48,6 @@ next-env.d.ts
 
 # local model cache (transformers.js embeddings)
 /.cache/
+
+# built browser demo (npm run demo:build)
+/demo/dist/

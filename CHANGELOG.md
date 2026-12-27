@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## [Unreleased]
+
+### Added
+
+- 52 held-out retrieval questions, Wilson confidence intervals, and a CI floor for the held-out score
+- Browser demo comparing keyword, vector and hybrid search, bundled from the app's own ranking code (`npm run demo:build`)
+
+### Changed
+
+- The README reports held-out retrieval accuracy (92.3%) instead of the in-sample 100%
+
 ## [2.0.0] — 2026-11-09
 
 ### Added
